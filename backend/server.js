@@ -30,13 +30,20 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-connectDB()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Backend running on port ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error('Failed to connect to database:', err);
-    process.exit(1);
+if (process.env.SKIP_DB === 'true') {
+  console.warn('SKIP_DB=true: skipping database connection');
+  app.listen(PORT, () => {
+    console.log(`Backend running on port ${PORT}`);
   });
+} else {
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Backend running on port ${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to connect to database:', err);
+      process.exit(1);
+    });
+}
